@@ -73,21 +73,23 @@ openalex_mailto: ""
 plugins: []
 
 # ----------------------------------------------------------------------------
-# 外部 MCP 数据层（需先安装 `pip install 'cloudra[mcp]'`；tooluniverse 需 `uvx`）
+# 外部 MCP 数据层（需先安装 `pip install 'cloudra[mcp]'`；biomcp 与 tooluniverse 需 `uvx`）
 # 远程 Streamable HTTP 连接仅写 url（可选 headers/permissions）；
 # 本地 stdio 连接仅写 command（可选 args/env/cwd/permissions）；均无 type 字段。
 # ----------------------------------------------------------------------------
 mcp_servers:
-  pubmed:
-    url: https://pubmed.mcp.claude.com/mcp
-  biorxiv:
-    url: https://hcls.mcp.claude.com/biorxiv/mcp
-  chembl:
-    url: https://hcls.mcp.claude.com/chembl/mcp
-  c_trials:
-    url: https://hcls.mcp.claude.com/clinical_trials/mcp
+  # BioMCP（MIT，genomoncology/biomcp）：本地 stdio 自托管，覆盖 PubMed/Europe PMC、
+  # ClinicalTrials.gov 临床试验、变异/基因/药物/openFDA。
+  # 通过 `uvx --from biomcp-python` 隔离运行，与 cloudra[mcp]（mcp>=2,<3）零依赖冲突。
+  biomcp:
+    command: uvx
+    args: ["--from", "biomcp-python", "biomcp", "run"]
+    env:
+      PYTHONIOENCODING: "utf-8"
+  # Open Targets（Apache-2.0，EMBL-EBI 官方 platform-mcp）：靶点-疾病关联 GraphQL 查询
   opentargets:
     url: https://mcp.platform.opentargets.org/mcp
+  # ToolUniverse（Apache-2.0，Harvard Zitnik Lab）：2,700+ 生信/药物工具（含 ChEMBL/bioRxiv/UniProt 等）
   tooluniverse:
     command: uvx
     # 省略 --refresh 以复用 uv 本地缓存（避免每次启动联网检查 PyPI 拖慢启动）；如需升级可手动运行 uvx --refresh tooluniverse --help
@@ -97,15 +99,3 @@ mcp_servers:
       TOOLUNIVERSE_LOG_LEVEL: "ERROR"
       FASTMCP_LOG_LEVEL: "ERROR"
       FASTMCP_SHOW_SERVER_BANNER: "false"
-
-  # --------------------------------------------------------------------------
-  # BioMCP 降级预案（默认注释关闭，避免与在线 pubmed / c_trials 工具重复）：
-  # 当 *.mcp.claude.com 云端点不可用时，取消下方注释并重启 Cloudra 即可一键启用。
-  # 使用 `uvx --from biomcp-python` 隔离运行，与 cloudra[mcp]（mcp>=2,<3）零依赖冲突，
-  # 覆盖 PubMed/Europe PMC 文献、ClinicalTrials.gov 临床试验、变异/基因/药物/openFDA。
-  # --------------------------------------------------------------------------
-  # biomcp:
-  #   command: uvx
-  #   args: ["--from", "biomcp-python", "biomcp", "run"]
-  #   env:
-  #     PYTHONIOENCODING: "utf-8"

@@ -109,18 +109,15 @@ Text, images and structured results are preserved; images enter the workspace ar
 
 ### Bio-research MCP server examples
 
-The following six public life-science and drug-discovery MCP servers require no account or credentials and can be added under `mcp_servers` in `config.yaml` (omit any `type` field; `tooluniverse` requires `uvx` on `PATH`). A complete credential-free template is also available in [`config.example.yaml`](../config.example.yaml).
+The following three credential-free open-source life-science and drug-discovery MCP servers can be added under `mcp_servers` in `config.yaml` (omit any `type` field; `biomcp` and `tooluniverse` require `uvx` on `PATH`). A complete credential-free template is also available in [`config.example.yaml`](../config.example.yaml).
 
 ```yaml
 mcp_servers:
-  pubmed:
-    url: https://pubmed.mcp.claude.com/mcp
-  biorxiv:
-    url: https://hcls.mcp.claude.com/biorxiv/mcp
-  chembl:
-    url: https://hcls.mcp.claude.com/chembl/mcp
-  c_trials:
-    url: https://hcls.mcp.claude.com/clinical_trials/mcp
+  biomcp:
+    command: uvx
+    args: ["--from", "biomcp-python", "biomcp", "run"]
+    env:
+      PYTHONIOENCODING: "utf-8"
   opentargets:
     url: https://mcp.platform.opentargets.org/mcp
   tooluniverse:
@@ -131,15 +128,6 @@ mcp_servers:
       TOOLUNIVERSE_LOG_LEVEL: "ERROR"
       FASTMCP_LOG_LEVEL: "ERROR"
       FASTMCP_SHOW_SERVER_BANNER: "false"
-
-  # Fallback preset (commented out by default to avoid duplicating pubmed / c_trials):
-  # Uncomment and restart Cloudra if *.mcp.claude.com endpoints are unavailable.
-  # Runs via isolated `uvx --from biomcp-python` to avoid conflicting with cloudra[mcp]'s mcp>=2,<3.
-  # biomcp:
-  #   command: uvx
-  #   args: ["--from", "biomcp-python", "biomcp", "run"]
-  #   env:
-  #     PYTHONIOENCODING: "utf-8"
 ```
 
-> Note: Using the underscore key `c_trials` registers clean tool names without hash suffixes (for example, `mcp__c_trials__search_trials`). The `TOOLUNIVERSE_LOG_LEVEL` and `FASTMCP_*` variables suppress ToolUniverse's startup banner, INFO logs, and missing-key warnings; the `server/discover` validation notice during MCP 2.x client handshake is a harmless upstream FastMCP compatibility message.
+> Note: `biomcp` runs isolated via `uvx --from biomcp-python` because `biomcp-python` pins `mcp<2` and must not be installed directly into the `cloudra[mcp]` environment. The `TOOLUNIVERSE_LOG_LEVEL` and `FASTMCP_*` variables suppress ToolUniverse's startup banner, INFO logs, and missing-key warnings; the `server/discover` validation notice during MCP 2.x client handshake is a harmless upstream FastMCP compatibility message.
