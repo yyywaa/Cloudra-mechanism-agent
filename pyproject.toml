@@ -52,7 +52,7 @@ pdb = [
     "gemmi==0.7.5",
     "pdbfixer==1.12.0",
     "openmm==8.6.1",
-    "plip==3.0.1",
+    "plip==3.0.2",
     "openbabel==3.2.1",
 ]
 chem = [
@@ -80,7 +80,7 @@ all = [
     "gemmi==0.7.5",
     "pdbfixer==1.12.0",
     "openmm==8.6.1",
-    "plip==3.0.1",
+    "plip==3.0.2",
     "openbabel==3.2.1",
     "rdkit>=2023.0",
     "molli>=1.3.0",
